@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 import sys
 from Bio import AlignIO
+from matplotlib.patches import Patch
 import matplotlib.pyplot as plt
 import numpy as np
 
 # --- Nature Formatting Configuration ---
-INPUT_FASTA = "path/to/alignment.fasta"  # Replace with your input FASTA file path
+INPUT_FASTA = "/mnt/storage9/amemon/P47/nucleotide/ntmerge4paper_aligned.fasta"  # Replace with your input FASTA file path
 OUTPUT_PDF = "visual.pdf"
 START_POS = 1  # 1-based start
 END_POS = 1000  # 1-based end - END_POS should be the last position you want to include in the visualisation
@@ -20,19 +21,20 @@ plt.rcParams["font.sans-serif"] = [
     "sans-serif",
 ]
 plt.rcParams["pdf.fonttype"] = 42
-FONT_SIZE_LABEL = 6.5  # pt (Sequence names)
+FONT_SIZE_LABEL = 6.5  # pt (Sequence names & legend)
 FONT_SIZE_NUM = 5.5  # pt (Coordinates & ticks)
 
 # Color Palette (Colorblind-friendly, IBM palette)
 PALETTE = {
-    "A": [0.392, 0.561, 1.000],  # Blue    (#648FFF)
+    "A": [0.392, 0.561, 1.000],  # Blue        (#648FFF)
     "T": [1.000, 0.690, 0.000],  # Gold/Yellow (#FFB000)
-    "C": [0.863, 0.149, 0.498],  # Magenta (#DC267F)
-    "G": [0.996, 0.380, 0.000],  # Orange  (#FE6100)
-    "-": [1.000, 1.000, 1.000],  # White (Gaps)
+    "C": [0.863, 0.149, 0.498],  # Magenta     (#DC267F)
+    "G": [0.996, 0.380, 0.000],  # Orange      (#FE6100)
+    "-": [1.000, 1.000, 1.000],  # White       (Gaps)
     "N": [0.600, 0.600, 0.600],  # Grey
 }
 DEFAULT_COLOR = [1.000, 1.000, 1.000]
+
 
 def render_alignment():
   alignment = AlignIO.read(INPUT_FASTA, "fasta")
@@ -50,9 +52,9 @@ def render_alignment():
   # Dimensions in inches for Nature double-column (183 mm = 7.205 inches)
   fig_width_in = 183 / 25.4
 
-  # Height estimation: tightly scaled without legend margin
+  # Height estimation: includes a small 0.25 in allowance for the bottom base key
   block_height_in = (num_seqs * 0.08 + 0.30) * (72 / 25.4) / 72
-  fig_height_in = max(2.2, min(7.0, block_height_in * num_blocks + 0.3))
+  fig_height_in = max(2.4, min(7.0, block_height_in * num_blocks + 0.55))
 
   fig, axes = plt.subplots(
       num_blocks, 1, figsize=(fig_width_in, fig_height_in), squeeze=False
@@ -109,9 +111,32 @@ def render_alignment():
 
     ax.set_xlim(-0.5, cur_len - 0.5)
 
-  # Adjusted margins to reclaim bottom space previously occupied by the key
+  # Compact horizontal base color key at the bottom
+  legend_handles = [
+      Patch(
+          facecolor=PALETTE[base],
+          edgecolor="#CCCCCC",
+          linewidth=0.5,
+          label=base,
+      )
+      for base in ("A", "C", "G", "T")
+  ]
+  fig.legend(
+      handles=legend_handles,
+      loc="lower center",
+      bbox_to_anchor=(0.57, 0.005),  # Centered under the alignment grid (between left=0.18 and right=0.96)
+      ncol=4,
+      frameon=False,
+      fontsize=FONT_SIZE_LABEL,
+      handlelength=1.1,
+      handleheight=1.1,
+      handletextpad=0.4,
+      columnspacing=1.5,
+  )
+
+  # Leave bottom margin for the base key
   plt.subplots_adjust(
-      left=0.18, right=0.96, top=0.94, bottom=0.04, hspace=0.50
+      left=0.18, right=0.96, top=0.94, bottom=0.09, hspace=0.50
   )
   plt.savefig(OUTPUT_PDF, format="pdf", bbox_inches="tight")
   print(f"Publication-ready Nature PDF saved to: {OUTPUT_PDF}")
@@ -119,4 +144,3 @@ def render_alignment():
 
 if __name__ == "__main__":
   render_alignment()
-  
