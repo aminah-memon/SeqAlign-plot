@@ -10,7 +10,7 @@ For amino acid alignments use aa_alignment_visuals.py
 - **Stacked Block Splitting**: Automatically subdivides long alignments into readable, stacked multi-row blocks with top position rulers.
 
 ## Nucleotide alignment:
-![Figure Preview](images/alignment_publication-1.png)
+![Figure Preview](images/visual.png)
 
 ## Amino acid alignment:
 ![Figure Preview](images/P47_aa_alignment_publication-1.png)
